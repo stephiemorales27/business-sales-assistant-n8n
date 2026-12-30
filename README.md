@@ -1,5 +1,4 @@
 # AI Sales Assistant for Businesses
-# AI Sales Assistant for Businesses
 
 An AI assistant that answers customer questions, qualifies potential clients and books
 meetings automatically. This is a practice project with a simulated client, built during
