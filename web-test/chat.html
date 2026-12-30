@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Virtual assistant for businesses - Test page</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@n8n/chat/dist/style.css">
+  <style>
+    :root {
+      --chat--color-primary: #1f6feb;
+      --chat--color-primary-shade-50: #1a5fcc;
+      --chat--color-primary-shade-100: #164fa8;
+      --chat--header--background: #14233b;
+      --chat--header--color: #ffffff;
+      --chat--window--width: 100%;
+      --chat--window--height: 100%;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #f3f5f9;
+      color: #1c2430;
+    }
+    header.page {
+      padding: 20px 24px 8px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    header.page h1 { margin: 0 0 6px; font-size: 1.4rem; }
+    header.page p { margin: 0; color: #4a5568; font-size: 0.95rem; line-height: 1.5; }
+    .nota {
+      max-width: 900px;
+      margin: 12px auto 0;
+      padding: 0 24px;
+      font-size: 0.85rem;
+      color: #5b6577;
+    }
+    main {
+      max-width: 900px;
+      margin: 16px auto 24px;
+      padding: 0 24px;
+    }
+    #n8n-chat {
+      height: 62vh;
+      min-height: 420px;
+      border: 1px solid #d5dbe6;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #fff;
+    }
+  </style>
+</head>
+<body>
+  <header class="page">
+    <h1>Virtual sales assistant for businesses</h1>
+    <p>Ask about how to publish projects, payment options and guarantees, or request a call with a sales representative.</p>
+  </header>
+
+  <p class="nota">
+    Test page for a practice project. Answers are based on public information from Workana
+    and do not represent an official channel.
+  </p>
+
+  <main>
+    <div id="n8n-chat"></div>
+  </main>
+
+  <script type="module">
+    import { createChat } from 'https://cdn.jsdelivr.net/npm/@n8n/chat/dist/chat.bundle.es.js';
+
+    // Paste here the production URL of the "When chat message received" node in n8n.
+    const WEBHOOK_URL = 'http://localhost:5678/webhook/YOUR-WEBHOOK-ID/chat';
+
+    createChat({
+      webhookUrl: WEBHOOK_URL,
+      target: '#n8n-chat',
+      mode: 'fullscreen',
+      showWelcomeScreen: false,
+      defaultLanguage: 'en',
+      initialMessages: [
+        'Good afternoon. I am the virtual sales assistant. How can I help you?'
+      ],
+      i18n: {
+        en: {
+          title: 'Virtual assistant',
+          subtitle: 'Sales support for businesses',
+          footer: '',
+          getStarted: 'New conversation',
+          inputPlaceholder: 'Type your message...'
+        }
+      }
+    });
+  </script>
+</body>
+</html>

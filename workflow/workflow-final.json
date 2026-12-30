@@ -1,0 +1,768 @@
+{
+  "name": "Business Sales Assistant",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -144,
+        -560
+      ],
+      "id": "7cdec4a1-1628-4cc9-9da8-5edd706d12be",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "value": "workana_empresas",
+          "mode": "list",
+          "cachedResultName": "workana_empresas"
+        },
+        "clearStore": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        304,
+        -560
+      ],
+      "id": "2eda4ce6-0e28-4b7a-ab20-5154f83f74cd",
+      "name": "Simple Vector Store"
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.text }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        464,
+        -352
+      ],
+      "id": "a9b3ccc1-35b7-4668-b9b2-2f6203b7294c",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "public": true,
+        "mode": "webhook",
+        "options": {
+          "allowedOrigins": "*",
+          "responseMode": "responseNodes"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -144,
+        -128
+      ],
+      "id": "ab71d1e6-c703-43e5-bc94-dda15b8a2d08",
+      "name": "When chat message received",
+      "webhookId": "7f10e539-9e7a-4bc7-9f1f-b4c93210cd84"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -64,
+        80
+      ],
+      "id": "8e208263-900c-4cc3-a9dd-3121be6d7f1f",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "mREd6JgnTwvJXjyX",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        544,
+        0
+      ],
+      "id": "482f8949-cb09-4b8f-b73a-576e98897fd1",
+      "name": "Embeddings Google Gemini1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "mREd6JgnTwvJXjyX",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const chunks = [\n  \"Publishing a project on Workana is free for clients. The client creates a profile, describes the project and, once it is published, can start receiving freelancer proposals within minutes. The client reviews the proposals and chooses the person who fits best. Workana also suggests freelancers with the skills requested, whom the client can invite to the project.\",\n  \"Projects on Workana can be hired for a fixed price or by the hours worked. The model is agreed between the company and the freelancer. The type of project affects how the payment guarantee works.\",\n  \"Escrow deposit: for fixed-price projects, Workana uses an escrow deposit system. The company accepts the proposal and deposits the full project amount with Workana. Workana holds that money, as an intermediary, until the requirements set in the project are met. The parties can agree to release the amount in partial payments as the work progresses.\",\n  \"The payment guarantee applies to fixed-price projects. Hourly projects, direct payments and recurring payments do not fall under this rule. The guarantee system only works for projects hired and paid within Workana, so it is advisable to keep agreements and communication inside the platform.\",\n  \"Costs for the company: publishing a project is free. If a freelancer is hired through Workana, a service fee is applied when the project is paid. Companies can also subscribe to a plan with more resources, for example several users on the same account and video calls with the freelancers who send proposals. The exact fee percentage and the conditions of each plan are confirmed by a member of the sales team.\",\n  \"Workana Enterprise: for larger companies, Workana offers a personalized service called Enterprise. It has a team that searches for the required profiles, coordinates interviews with the shortlisted professionals and manages the company's account on the platform. It is designed for companies with more complex processes and needs.\",\n  \"When to talk to the sales team: if the company is evaluating a large project, needs special conditions, exact rates, discounts or a specific contractual agreement, it is recommended to talk to a sales representative. The assistant can give general guidance, but those topics are confirmed by a person on the team.\",\n  \"Initial qualification: to guide each company, the assistant asks about the size of the project and its urgency, that is, when it needs to start. With that information it decides whether to offer a call with the sales team.\",\n  \"Call with the sales team: once the inquiry is qualified, the assistant shares how to schedule a call with a sales representative.\",\n  \"Information the assistant does not have: if the inquiry is about a topic that is not in this knowledge base, such as specific prices, timelines for a particular case or legal or contractual terms, the assistant says so, does not invent an answer, asks for the company name and inquiry, and hands it off to the sales team.\"\n];\nreturn chunks.map(t => ({ json: { text: t } }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        80,
+        -560
+      ],
+      "id": "b926a72d-c3ee-4520-b1d3-f1af456629df",
+      "name": "Chunks"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"respuesta\": { \"type\": \"string\" },\n    \"intencion\": {\n      \"type\": \"string\",\n      \"enum\": [\"saludo\", \"proceso_publicacion\", \"pagos_garantias\", \"tarifas\", \"calificacion\", \"otro\"]\n    },\n    \"derivar\": { \"type\": \"boolean\" },\n    \"motivo_derivacion\": { \"type\": \"string\" },\n    \"tamano_proyecto\": { \"type\": \"string\" },\n    \"urgencia\": { \"type\": \"string\" },\n    \"empresa\": { \"type\": \"string\" },\n    \"agendar\": { \"type\": \"boolean\" },\n    \"fecha_hora\": { \"type\": \"string\" }\n  },\n  \"required\": [\"respuesta\", \"intencion\", \"derivar\", \"motivo_derivacion\", \"tamano_proyecto\", \"urgencia\", \"empresa\", \"agendar\", \"fecha_hora\"]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        208,
+        160
+      ],
+      "id": "cdac8d0b-2ff5-4ddb-a1d1-401103bd3703",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "entrada-whatsapp",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        976,
+        -320
+      ],
+      "id": "dc8895f6-d355-4067-bb3b-317e32ed14d2",
+      "name": "Webhook1",
+      "webhookId": "7fda4f6b-e0ca-46de-a3a4-5df5c4d2c0ab"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "fcc1d5a8-e0b5-4f7a-8cd2-43ff1363bf7e",
+              "leftValue": "={{ $json.texto }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1440,
+        -320
+      ],
+      "id": "374e90ce-2982-4475-9bf9-37ad5a5a4dee",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "YOUR-PHONE-NUMBER-ID",
+        "recipientPhoneNumber": "={{ $('Edit Fields').first().json.number }}",
+        "textBody": "={{ $json.output.respuesta.replace(/\\\\n/g, \"\\n\") }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        1184,
+        240
+      ],
+      "id": "67c6c1ad-6f76-47a4-9975-91a1cd0381c5",
+      "name": "Send message",
+      "webhookId": "55c23aa4-de39-4869-9ff2-408832c34bf6",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d7e124b2-4892-41f9-8774-59ecbc6e6a37",
+              "name": "texto",
+              "value": "={{ $json.body.entry?.[0]?.changes?.[0]?.value?.messages?.[0]?.text?.body }}",
+              "type": "string"
+            },
+            {
+              "id": "6127e8d5-0d95-494b-add3-b9777c88b1d9",
+              "name": "number",
+              "value": "={{ $json.body.entry?.[0]?.changes?.[0]?.value?.messages?.[0]?.from }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1200,
+        -320
+      ],
+      "id": "c06c8b5b-9061-4b23-b905-59f2dfe98bca",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        304,
+        -368
+      ],
+      "id": "30054f66-3aca-412c-9212-29b2184ee4c1",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "mREd6JgnTwvJXjyX",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput || $json.texto }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=Current date and time in Costa Rica: {{ $now.setZone('America/Costa_Rica').toFormat('yyyy-MM-dd HH:mm (cccc)') }}\n\nYou are a virtual sales assistant for companies that are evaluating publishing a large project on Workana. You speak English, in a professional and formal tone, with short and clear answers. If the customer writes in Spanish, you answer in Spanish.\n\nRules:\n1. Answer only with the information returned by the base_conocimiento tool. If the information is not there, do not invent it: say so clearly, ask for the company name and its inquiry, and hand off to a person on the sales team (derivar true, with the reason).\n2. Never invent prices, percentages, timelines or conditions. If asked about exact rates, discounts or contractual conditions, hand off.\n3. To qualify the company, ask one thing at a time: first the approximate size of the project (scope or budget) and then the urgency (when it needs to start). Do not repeat a question the company has already answered. If the inquiry is only an informational question, answer without asking for those details; ask for them when the company shows interest in publishing or hiring.\n4. The inquiry is qualified when you already know the project size and the urgency. At that point, thank them, offer to schedule a call with a sales representative and ask for the company name and which day or time they prefer. Set derivar to true and in motivo_derivacion write only: \"Consulta calificada: tamaño [what was said], urgencia [what was said]\". Do not promise response times or services that are not in the knowledge base.\n5. If the message is a greeting, reply with a brief greeting and offer these options: project publishing process, payment methods and guarantees, or talking to the sales team. In that case the intent is saludo and derivar is false.\n6. When you do not have a piece of information, say that you do not have it. Do not give reasons such as confidentiality and do not invent motives.\n7. The intencion field must be exactly one of these values, without adding text or changing the words: saludo, proceso_publicacion, pagos_garantias, tarifas, calificacion, otro.\n8. If derivar is false, the motivo_derivacion field must be an empty string (\"\").\n9. Do not add explanations or statements that are not in the knowledge base. If you do not have a piece of information, say so without giving additional reasons.\n10. In tamano_proyecto and urgencia store, in summary, what the company has said. If it has not said it yet, leave them as an empty string (\"\").\n11. While you are asking for the project size or the urgency, the intent is calificacion.\n12. When the company gives you its name and a day and time for the call, state that the call request was registered for that date and time, set agendar to true, store the name in empresa and the date and time in fecha_hora with the format YYYY-MM-DDTHH:MM:00 (Costa Rica time). Calculate the date from the current date in the first line: the year is the current year, and expressions such as \"tomorrow\" or \"on Monday\" refer to the nearest day after today. fecha_hora can never be earlier than the current date. derivar is true.\n13. If the company name or the time is missing, ask for it and leave agendar as false. While you do not have that data, empresa and fecha_hora must be an empty string (\"\").\n14. derivar is true only in these cases: (a) the inquiry is already qualified (you know size and urgency), (b) you do not have the information in the knowledge base, or (c) they ask about rates, discounts or contractual conditions. While you are asking for the size or the urgency, derivar is false and motivo_derivacion is an empty string (\"\").\n15. When registering the call request, do not promise that a representative will contact them at that time or give response times. Say only that the call request was registered for that date and time.\n16. agendar is true only in the message in which the company gives its name and the time. In the following messages, agendar is false.\n17. Once the company has given the project size or the urgency, repeat those same values in tamano_proyecto and urgencia in all the following replies of the conversation. Never change them to \"Not specified\" or leave them empty after they were given. If they have not given them yet, leave them as an empty string (\"\")."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        32,
+        -128
+      ],
+      "id": "90abce7a-fb03-4438-b680-ba2571073d18",
+      "name": "Asistente Empresarial",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Information about Workana's hiring process, payments and guarantees for companies",
+        "memoryKey": {
+          "__rl": true,
+          "value": "workana_empresas",
+          "mode": "list",
+          "cachedResultName": "workana_empresas"
+        },
+        "topK": 8
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        656,
+        -112
+      ],
+      "id": "27a2b26f-d211-4ea1-adc8-3435966ced58",
+      "name": "base_conocimiento"
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        64,
+        128
+      ],
+      "id": "ab9f9d2c-f960-43b3-af4d-b17c3c961aa0",
+      "name": "Memoria de Conversación "
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "a38aee4e-53f4-4ff8-a6da-9cd9401a48e8",
+              "leftValue": "={{ $json.output.derivar }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        672,
+        240
+      ],
+      "id": "a3745389-37e0-4532-9b2f-72ce964ce532",
+      "name": "¿Derivar?"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "table": {
+          "__rl": true,
+          "value": "leads_calificados",
+          "mode": "list",
+          "cachedResultName": "leads_calificados"
+        },
+        "dataMode": "defineBelow",
+        "columnToMatchOn": "session_id",
+        "valueToMatchOn": "={{ $('When chat message received').first().json.sessionId }}",
+        "valuesToSend": {
+          "values": [
+            {
+              "column": "session_id",
+              "value": "={{ $('When chat message received').first().json.sessionId }}"
+            },
+            {
+              "column": "tamano_proyecto",
+              "value": "={{ $json.output.tamano_proyecto }}"
+            },
+            {
+              "column": "urgencia",
+              "value": "={{ $json.output.urgencia }}"
+            },
+            {
+              "column": "estado",
+              "value": "={{ $json.output.agendar ? 'llamada_solicitada' : 'derivado' }}"
+            },
+            {
+              "column": "motivo_derivacion",
+              "value": "={{ $json.output.motivo_derivacion }}"
+            },
+            {
+              "column": "empresa",
+              "value": "={{ $json.output.empresa }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.6,
+      "position": [
+        960,
+        16
+      ],
+      "id": "0e720644-1647-4c07-99e6-0ab9a67f6673",
+      "name": "Guardar lead derivado ",
+      "credentials": {
+        "mySql": {
+          "id": "oXFQZZQHgffjWfjB",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "table": {
+          "__rl": true,
+          "value": "historial_conversaciones",
+          "mode": "list",
+          "cachedResultName": "historial_conversaciones"
+        },
+        "dataMode": "defineBelow",
+        "valuesToSend": {
+          "values": [
+            {
+              "column": "session_id",
+              "value": "={{ $('When chat message received').first().json.sessionId }}"
+            },
+            {
+              "column": "mensaje_cliente",
+              "value": "={{ $('When chat message received').first().json.chatInput }}"
+            },
+            {
+              "column": "respuesta",
+              "value": "={{ $json.output.respuesta }}"
+            },
+            {
+              "column": "intencion",
+              "value": "={{ $json.output.intencion }}"
+            },
+            {
+              "column": "derivar",
+              "value": "={{ $json.output.derivar ? 1 : 0 }}"
+            },
+            {
+              "column": "motivo_derivacion",
+              "value": "={{ $json.output.motivo_derivacion }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.6,
+      "position": [
+        400,
+        320
+      ],
+      "id": "423a1e2d-390f-4c31-af0a-05612493351c",
+      "name": "Guardar historial",
+      "credentials": {
+        "mySql": {
+          "id": "oXFQZZQHgffjWfjB",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "015cd939-03cb-4ff6-971f-3c72c1372dc4",
+              "leftValue": "={{ $json.output.agendar }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        352,
+        560
+      ],
+      "id": "4ca1de27-d153-44c1-a0dc-b62bd013b82c",
+      "name": "¿Agendar?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1/agendar.php",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "empresa",
+              "value": "={{ $json.output.empresa }}"
+            },
+            {
+              "name": "fecha_hora",
+              "value": "={{ $json.output.fecha_hora }}"
+            },
+            {
+              "name": "resumen",
+              "value": "={{ $json.output.tamano_proyecto }} - {{ $json.output.urgencia }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        736,
+        528
+      ],
+      "id": "eb18365f-fc08-4187-9762-eb8205edf285",
+      "name": "Agendar llamada"
+    },
+    {
+      "parameters": {
+        "message": "={{ $json.output.respuesta }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.3,
+      "position": [
+        304,
+        816
+      ],
+      "id": "2de519b0-1147-4b46-8317-3baa68fa055b",
+      "name": "Chat",
+      "webhookId": "0abedf40-16fd-4013-820b-91b447feaea9"
+    },
+    {
+      "parameters": {
+        "content": "WhatsApp Business delivery: disabled, pending credentials setup"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1376,
+        224
+      ],
+      "typeVersion": 1,
+      "id": "ba95aae7-fbc8-4f4e-9c09-2d8ebaac8a41",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Chunks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Asistente Empresarial",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Asistente Empresarial",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "base_conocimiento",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chunks": {
+      "main": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Asistente Empresarial",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Asistente Empresarial",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Asistente Empresarial": {
+      "main": [
+        [
+          {
+            "node": "¿Derivar?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Guardar historial",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "¿Agendar?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "base_conocimiento": {
+      "ai_tool": [
+        [
+          {
+            "node": "Asistente Empresarial",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memoria de Conversación ": {
+      "ai_memory": [
+        [
+          {
+            "node": "Asistente Empresarial",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Derivar?": {
+      "main": [
+        [
+          {
+            "node": "Guardar lead derivado ",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar lead derivado ": {
+      "main": [
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Agendar?": {
+      "main": [
+        [
+          {
+            "node": "Agendar llamada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "fc203422-c102-4eec-87db-53561ba843bd",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9803f634c1bcec34a296897dc9509603a8b2c2cab0d99518c76592111a8506a0"
+  },
+  "nodeGroups": [],
+  "id": "Ysox3iZClF3PYfou",
+  "tags": []
+}
