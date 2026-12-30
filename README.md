@@ -1,4 +1,5 @@
 # AI Sales Assistant for Businesses
+# AI Sales Assistant for Businesses
 
 An AI assistant that answers customer questions, qualifies potential clients and books
 meetings automatically. This is a practice project with a simulated client, built during
@@ -32,25 +33,27 @@ n8n · Google Gemini · RAG (Simple Vector Store) · MySQL · PHP · Google Cale
 (See the `screenshots/` folder.)
 
 ## Project structure
-```
-workflow/workflow-final.json          n8n workflow
-knowledge-base/base-conocimiento-final.md   10 knowledge-base chunks and public sources
-database/tablas.sql                   MySQL tables (leads and conversation history)
-scheduling/agendar.php                Creates the Google Calendar event
-web-test/chat.html                    Test page with the n8n chat widget
-```
+workflow/workflow-final.json                 n8n workflow
+knowledge-base/base-conocimiento-final.md    10 knowledge-base chunks and public sources
+database/tablas.sql                          MySQL tables (leads and conversation history)
+scheduling/agendar.php                       Creates the Google Calendar event
+web-test/chat.html                           Test page with the n8n chat widget
+
 Some identifiers (node names, table columns, field names such as `tamano_proyecto`) are
 kept in Spanish because the workflow references them.
 
 ## How to run it
 1. Import `workflow/workflow-final.json` into n8n.
-2. Create the database by running `database/tablas.sql`.
+2. Create the database by running `database/tablas.sql` (it creates `asistente_workana`; select this
+   database in your n8n MySQL credentials).
 3. Set up your own credentials in n8n (Gemini, MySQL, Google Calendar).
-4. Copy `scheduling/agendar.php` to your local web server root (the workflow calls
-   `http://127.0.0.1/agendar.php`), replace the calendar ID placeholder and place your own
-   service account key outside the project folder.
+4. Copy `scheduling/agendar.php` to your local web server root (e.g. XAMPP `htdocs`), so the
+   workflow can call `http://127.0.0.1/agendar.php`. For safety, the script only accepts requests
+   from localhost, so n8n and the web server must run on the same computer. Replace the calendar ID
+   placeholder, share that calendar with your service account, and place your own service account
+   key outside the project folder (the script looks for `../private/calendar-key.json`).
 5. Run the "Chunks" branch manually to load the knowledge base, then test with `web-test/chat.html`
-   (replace `YOUR-WEBHOOK-ID` with your chat trigger's URL).
+   (replace `YOUR-WEBHOOK-ID` with your chat trigger's URL; activate the workflow first).
 
 ## Scope and limitations
 - Tested in the n8n chat, not with real customers.
